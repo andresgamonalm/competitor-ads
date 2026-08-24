@@ -1,0 +1,593 @@
+<meta charset="utf-8">
+<title>competitor-ads</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="180x180" href="__FAVICON__">
+<meta name="description" content="Panel diario de creatividades de la competencia en Google, región Chile.">
+<style>
+:root{
+  --ground:#ECEEEF; --surface:#FFFFFF; --surface-2:#F6F8F9;
+  --ink:#23366F; --ink-2:#4C5F84; --ink-3:#77869F;
+  --hero:#2167AE; --hero-soft:#E4EDF6; --line:#DDE4E3; --line-2:#C9D4D9;
+  --f-texto:#2167AE; --f-imagen:#2E7D4F; --f-video:#D9A404; --f-texto-ink:#FFFFFF; --f-imagen-ink:#FFFFFF; --f-video-ink:#23366F;
+  --rival:#7C8DA6; --rival-soft:#E6EAEF;
+  --focus:#1FB1E6;
+  --shadow:0 1px 2px rgba(35,54,111,.06), 0 8px 24px rgba(35,54,111,.06);
+  --r:10px; --r-s:6px;
+  --sans:Arial, "Helvetica Neue", Helvetica, sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --ground:#0F1826; --surface:#16223A; --surface-2:#1B2947;
+  --ink:#E6EDF6; --ink-2:#B9C7DC; --ink-3:#8A9BB5;
+  --hero:#5495CF; --hero-soft:#1D2E4C; --line:#243756; --line-2:#33496C;
+  --f-texto:#4E90CC; --f-imagen:#1D7539; --f-video:#B58B08; --f-texto-ink:#0F1826; --f-imagen-ink:#FFFFFF; --f-video-ink:#0F1826;
+  --rival:#8EA1BC; --rival-soft:#22314D;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 10px 28px rgba(0,0,0,.28);
+}}
+:root[data-theme="dark"]{
+  --ground:#0F1826; --surface:#16223A; --surface-2:#1B2947;
+  --ink:#E6EDF6; --ink-2:#B9C7DC; --ink-3:#8A9BB5;
+  --hero:#5495CF; --hero-soft:#1D2E4C; --line:#243756; --line-2:#33496C;
+  --f-texto:#4E90CC; --f-imagen:#1D7539; --f-video:#B58B08; --f-texto-ink:#0F1826; --f-imagen-ink:#FFFFFF; --f-video-ink:#0F1826;
+  --rival:#8EA1BC; --rival-soft:#22314D;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 10px 28px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box}
+/* El atributo hidden debe ganarle a cualquier display: de componente
+   (si no, `a.hidden = true` no oculta nada y el rol se filtra en el menú). */
+[hidden]{display:none!important}
+body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;text-wrap:balance;font-weight:700;letter-spacing:-.01em}
+h1{font-size:26px} h2{font-size:19px} h3{font-size:15px}
+a{color:var(--hero)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+.num{font-variant-numeric:tabular-nums}
+.eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);font-weight:700}
+
+/* ---------- LOGIN ---------- */
+#login{position:fixed;inset:0;display:grid;grid-template-columns:minmax(340px,42%) 1fr;background:var(--surface);z-index:60}
+#login .panel{display:flex;flex-direction:column;justify-content:center;padding:48px clamp(28px,5vw,72px);gap:28px}
+#login .brand{display:flex;align-items:center;gap:14px}
+#login .brand img{height:32px;width:auto;display:block}
+#login h1{font-size:30px;line-height:1.15}
+#login p.lede{color:var(--ink-2);max-width:46ch;margin:0}
+#login form{display:flex;flex-direction:column;gap:12px;max-width:380px}
+#login label{font-size:13px;font-weight:700;color:var(--ink-2)}
+#login input{height:46px;padding:0 14px;border:1px solid var(--line-2);border-radius:var(--r-s);background:var(--surface);color:var(--ink);font-size:15px}
+#login input:focus{border-color:var(--hero)}
+#login button{height:46px;border:0;border-radius:var(--r-s);background:var(--hero);color:#fff;font-weight:700;cursor:pointer}
+#login button:hover{filter:brightness(1.08)}
+#login .msg{min-height:20px;font-size:13px;color:#B0348A}
+#login .hint{font-size:12px;color:var(--ink-3);max-width:44ch}
+#login .visual{position:relative;background:var(--hero);overflow:hidden;display:flex;align-items:center;justify-content:center;padding:40px}
+#login .visual .mosaic{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,520px);transform:rotate(-3deg)}
+#login .visual .mosaic img{width:100%;height:120px;object-fit:cover;border-radius:8px;display:block;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+#login .visual figcaption{position:absolute;left:40px;right:40px;bottom:28px;color:#fff;font-size:13px;line-height:1.45;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+@media (max-width:860px){#login{grid-template-columns:1fr;grid-template-rows:auto 1fr}#login .visual{order:-1;min-height:190px;padding:18px}#login .visual .mosaic img{height:74px}#login .visual figcaption{display:none}}
+
+/* ---------- APP SHELL ---------- */
+#app{display:none;min-height:100vh;grid-template-columns:236px minmax(0,1fr)}
+#app.on{display:grid}
+.rail{background:var(--surface);border-right:1px solid var(--line);padding:0 0 24px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.rail .head{height:72px;display:flex;align-items:center;gap:12px;padding:0 24px;background:var(--surface);border-bottom:2px solid var(--hero)}
+.rail .head img{height:26px;width:auto;display:block}
+.rail .head .pname{color:var(--ink-2)}
+/* El nombre va en minúscula tal cual: competitor-ads. Sin text-transform. */
+.rail .head .pname{font-size:12.5px;font-weight:700;letter-spacing:0}
+.rail nav{display:flex;flex-direction:column;gap:2px;padding:16px 12px}
+.rail nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-s);color:var(--ink-2);text-decoration:none;font-size:14px;font-weight:700}
+.rail nav a:hover{background:var(--surface-2);color:var(--ink)}
+.rail nav a[aria-current="page"]{background:var(--hero-soft);color:var(--hero)}
+.rail nav a svg{width:18px;height:18px;flex:none}
+.rail .foot{margin-top:auto;padding:0 24px;font-size:11px;color:var(--ink-3);line-height:1.5}
+.rail .foot button{background:none;border:0;color:var(--ink-3);padding:0;cursor:pointer;text-decoration:underline}
+main{min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding:14px 28px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.topbar .t{margin-right:auto}
+.topbar .t .sub{font-size:12px;color:var(--ink-3)}
+.seg{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;color:var(--ink-2);cursor:pointer;display:flex;align-items:center;gap:7px}
+.seg button .dot{width:9px;height:9px;border-radius:2px;display:inline-block}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.field{display:flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:0 14px;height:38px}
+.field input{border:0;background:none;color:var(--ink);font-size:13px;width:190px;outline:none}
+.wrap{padding:24px 28px 56px;display:flex;flex-direction:column;gap:24px;max-width:1520px;width:100%}
+@media (max-width:940px){#app.on{grid-template-columns:minmax(0,1fr)}.rail{min-width:0;overflow:hidden}.rail{position:static;height:auto;flex-direction:column}.rail nav{flex-direction:row;overflow-x:auto;padding:10px}.rail .foot{display:none}.wrap{padding:18px 16px 48px}.topbar{padding:12px 16px}}
+
+/* ---------- CARDS / GRID ---------- */
+.grid{display:grid;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.card .ch{padding:18px 20px 0;display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.card .ch .cd{color:var(--ink-3);font-size:12.5px;max-width:70ch;margin-top:4px}
+.card .cb{padding:16px 20px 20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}
+.kpi .v{font-size:34px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.kpi .n{font-size:12px;color:var(--ink-3);line-height:1.4}
+.kpi.hero{background:var(--hero);border-color:var(--hero)}
+.kpi.hero .v,.kpi.hero .eyebrow,.kpi.hero .n{color:#fff}
+.kpi.hero .eyebrow{opacity:.85}.kpi.hero .n{opacity:.9}
+
+/* ---------- BAR CHART ---------- */
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar-row{display:grid;grid-template-columns:minmax(0,148px) minmax(0,1fr) minmax(0,72px);align-items:center;gap:12px}
+.bar-row .lbl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink-2);min-width:0}
+.bar-row .lbl .lg{width:22px;height:22px;border-radius:5px;background:var(--surface-2);border:1px solid var(--line);object-fit:contain;flex:none}
+.bar-row .lbl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{display:block;height:22px;background:var(--surface-2);border-radius:4px;position:relative;overflow:hidden}
+.fill{display:block;height:100%;background:var(--rival);border-radius:0 4px 4px 0;transition:width .5s cubic-bezier(.2,.7,.3,1)}
+.bar-row.me .fill{background:var(--hero)}
+.bar-row.me .lbl{color:var(--hero)}
+.bar-row .val{text-align:right;font-size:13.5px;font-weight:700}
+/* stacked */
+.stack{height:26px;display:flex;border-radius:4px;overflow:hidden;background:var(--surface-2);gap:2px}
+.stack i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:4px}
+.legend .it{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-2);font-weight:700}
+.legend .sw{width:12px;height:12px;border-radius:3px}
+.stack-row{display:grid;grid-template-columns:minmax(0,148px) minmax(0,1fr);gap:12px;align-items:center;margin-bottom:10px}
+.stack-legend-inline{display:flex;gap:10px;font-size:11.5px;color:var(--ink-3);margin-top:3px}
+
+/* ---------- TABLE ---------- */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:640px}
+th,td{padding:11px 12px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);border-bottom:1px solid var(--line-2)}
+tbody tr:hover{background:var(--surface-2)}
+tbody tr.me{background:var(--hero-soft)}
+tbody tr.me td:first-child{font-weight:700;color:var(--hero)}
+td .heat{display:inline-block;min-width:52px;padding:4px 8px;border-radius:5px;font-variant-numeric:tabular-nums;font-weight:700}
+.brandcell{display:flex;align-items:center;gap:9px}
+.brandcell img{width:22px;height:22px;border-radius:5px;object-fit:contain;background:var(--surface-2);border:1px solid var(--line)}
+.mono{font-variant-numeric:tabular-nums}
+
+/* ---------- GALERÍA ---------- */
+/* La tarjeta respira: columna más ancha, y dentro de .im un margen fijo
+   (paspartú) que separa la creatividad de los bordes y deja una franja
+   propia arriba para las etiquetas de formato y fecha. La imagen conserva
+   prácticamente el mismo tamaño de render que antes: lo que crece es el aire. */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.cr{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);text-decoration:none;color:inherit;transition:transform .16s,box-shadow .16s}
+.cr:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(35,54,111,.14)}
+.cr .im{background:var(--surface-2);display:flex;align-items:center;justify-content:center;aspect-ratio:5/4;overflow:hidden;position:relative;padding:38px 14px 14px}
+.cr .im img{max-width:100%;max-height:100%;object-fit:contain;display:block;border-radius:4px;box-shadow:0 0 0 1px var(--line)}
+.cr .tag{position:absolute;left:10px;top:10px;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 7px;border-radius:4px}
+.cr .fch{position:absolute;right:10px;top:10px;font-size:10px;font-weight:700;padding:3px 7px;border-radius:4px;background:rgba(255,255,255,.92);color:#23366F;border:1px solid rgba(35,54,111,.14);font-variant-numeric:tabular-nums}
+.cr .meta .fch2{margin-left:auto;font-size:11px;color:var(--ink-3);font-weight:400;font-variant-numeric:tabular-nums}
+.cr .meta{padding:11px 14px;display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-2);font-weight:700}
+.cr .meta img{width:18px;height:18px;object-fit:contain;border-radius:4px;flex:none}
+.cr .meta .go{margin-left:auto;font-size:11px;color:var(--ink-3);font-weight:400}
+.empty{padding:44px 20px;text-align:center;color:var(--ink-3);font-size:14px;border:1px dashed var(--line-2);border-radius:var(--r)}
+.chipbar{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:7px;border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;color:var(--ink-2);cursor:pointer}
+.chip img{width:16px;height:16px;object-fit:contain;border-radius:3px}
+.chip[aria-pressed="true"]{background:var(--hero);border-color:var(--hero);color:#fff}
+.chip[aria-pressed="true"] img{background:#fff;padding:1px}
+.note{font-size:12.5px;color:var(--ink-3);line-height:1.6}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:1080px){.split{grid-template-columns:1fr}}
+.readings{display:grid;gap:12px}
+.reading{display:flex;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.reading .k{width:4px;border-radius:2px;background:var(--hero);flex:none}
+.reading p{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.55}
+.reading strong{color:var(--ink)}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12px;padding:7px 10px;border-radius:6px;z-index:80;opacity:0;transition:opacity .12s;max-width:260px;line-height:1.45}
+.tip.on{opacity:1}
+.dl{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line-2);background:var(--surface);border-radius:var(--r-s);padding:8px 12px;font-size:13px;font-weight:700;color:var(--ink-2);cursor:pointer;text-decoration:none}
+.dl:hover{border-color:var(--hero);color:var(--hero)}
+.srcs{display:grid;gap:8px}
+.srcs a{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-s);text-decoration:none;color:var(--ink-2);font-size:13px;background:var(--surface)}
+.srcs a:hover{border-color:var(--hero)}
+.srcs a img{width:20px;height:20px;object-fit:contain;border-radius:4px}
+.srcs a .go{margin-left:auto;color:var(--ink-3);font-size:11.5px}
+.gal{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
+@media (max-width:620px){
+  .bar-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l v" "t t";row-gap:6px}
+  .bar-row .lbl{grid-area:l}.bar-row .val{grid-area:v}.bar-row .track{grid-area:t}
+  .stack-row{grid-template-columns:minmax(0,1fr);row-gap:8px}
+  .kpi .v{font-size:28px}
+  .topbar .field input{width:100%}
+  .field{flex:1 1 160px}
+  .cr .im{padding:34px 10px 10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- LOGOTIPO ZURICH: conmutación claro / oscuro ----------
+   Regla de marca: nunca el logotipo a color sobre fondo oscuro. En claro va
+   `zurich_logo_horizontal.png`; en oscuro, la versión blanca. */
+#login .brand img.lz-oscuro, .rail .head img.lz-oscuro{display:none}
+#login .brand img.lz-claro, .rail .head img.lz-claro{display:block}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #login .brand img.lz-claro,
+  :root:not([data-theme="light"]) .rail .head img.lz-claro{display:none}
+  :root:not([data-theme="light"]) #login .brand img.lz-oscuro,
+  :root:not([data-theme="light"]) .rail .head img.lz-oscuro{display:block} }
+:root[data-theme="dark"] #login .brand img.lz-claro,
+:root[data-theme="dark"] .rail .head img.lz-claro{display:none}
+:root[data-theme="dark"] #login .brand img.lz-oscuro,
+:root[data-theme="dark"] .rail .head img.lz-oscuro{display:block}
+
+/* ---------- MARCA DEL APLICATIVO Y ENDOSO ----------
+   Jerarquía obligatoria: 1) logotipo del aplicativo, 2) elementos del producto,
+   3) endoso «Desarrollado por Gamonal» en posición secundaria y menor tamaño.
+   Zurich es la marca del contenido: vive en la cabecera del panel y en los datos. */
+#login .brand{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+#login .brand .app{height:52px;width:auto;display:block}
+#login .brand .sep{width:1px;height:34px;background:var(--line-2)}
+#login .brand img.cliente{height:30px;width:auto;display:block}
+.rail .head img.app{height:30px;width:auto;display:block}
+.endoso{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--ink-3);line-height:1.3}
+.endoso b{font-size:12px;font-weight:700;color:var(--ink-2);letter-spacing:.01em}
+#login .endoso{margin-top:6px}
+.rail .foot .endoso{margin-top:10px}
+
+/* ---------- LOGIN: usuario + contraseña ---------- */
+#login .campo{display:flex;flex-direction:column;gap:6px}
+#login .quienes{font-size:12px;color:var(--ink-3);line-height:1.5;border-left:3px solid var(--line-2);padding-left:12px}
+.rail .foot .quien{display:flex;align-items:center;gap:9px;padding:10px 0 12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.rail .foot .quien .av{width:30px;height:30px;border-radius:50%;background:var(--hero);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none}
+.rail .foot .quien .qn{min-width:0;line-height:1.35}
+.rail .foot .quien .qn b{display:block;font-size:12.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rail .foot .quien .qn span{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:700}
+</style>
+
+<!-- ===================== LOGIN ===================== -->
+<section id="login" aria-labelledby="lt">
+  <div class="panel">
+    <div class="brand">
+      <img class="app lz-claro" src="__LOGO_APP__" alt="competitor-ads">
+      <img class="app lz-oscuro" src="__LOGO_APP_BLANCO__" alt="competitor-ads">
+      <span class="sep" aria-hidden="true"></span>
+      <img class="cliente lz-claro" src="__LOGO_ZURICH__" alt="Zurich">
+      <img class="cliente lz-oscuro" src="__LOGO_ZURICH_BLANCO__" alt="Zurich">
+    </div>
+    <div>
+      <p class="eyebrow" style="margin:0 0 8px;text-transform:none;letter-spacing:.04em">competitor-ads · Chile</p>
+      <h1 id="lt">Qué está publicando la competencia en Google, hoy</h1>
+      <p class="lede">Panel interno de seguimiento creativo construido sobre el Centro de Transparencia de Anuncios de Google. Se actualiza a diario desde el 1 de junio de 2026.</p>
+    </div>
+    <form id="lf" autocomplete="off">
+      <div class="campo">
+        <label for="us">Usuario</label>
+        <input id="us" type="text" placeholder="Tu usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </div>
+      <div class="campo">
+        <label for="pw">Contraseña</label>
+        <input id="pw" type="password" placeholder="Tu contraseña" autocomplete="current-password" required>
+      </div>
+      <button type="submit">Entrar al panel</button>
+      <div class="msg" id="lmsg" role="status"></div>
+    </form>
+    <p class="endoso"><b>Desarrollado por Gamonal</b></p>
+    <p class="quienes">Hay dos perfiles: <strong>administrador</strong>, que además ve la sección de Configuración con las fuentes y el método, y <strong>equipo</strong>, que ve el panel de datos. El usuario no distingue mayúsculas; la contraseña sí.</p>
+  </div>
+  <figure class="visual" style="margin:0">
+    <div class="mosaic" id="lmosaic"></div>
+    <figcaption>Creatividades reales de Zurich Chile publicadas en Google durante el período.</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== APP ===================== -->
+<div id="app">
+  <aside class="rail">
+    <div class="head">
+      <img class="app lz-claro" src="__LOGO_APP__" alt="competitor-ads">
+      <img class="app lz-oscuro" src="__LOGO_APP_BLANCO__" alt="competitor-ads">
+    </div>
+    <nav id="nav" aria-label="Secciones">
+      <a href="#/home" data-r="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13h6v8H3zM9.5 3h5v18h-5zM15 9h6v12h-6z"/></svg>Panorama</a>
+      <a href="#/creatividades" data-r="creatividades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Creatividades</a>
+      <a href="#/comparativa" data-r="comparativa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v16h16M8 16V9m4 7V5m4 11v-5"/></svg>Comparativa</a>
+      <a href="#/configuracion" data-r="configuracion" data-rol="admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M4.7 4.7l1.7 1.7M17.6 17.6l1.7 1.7M2.8 12h2.4M18.8 12h2.4M4.7 19.3l1.7-1.7M17.6 6.4l1.7-1.7"/></svg>Configuración</a>
+    </nav>
+    <div class="foot">
+      <div class="quien" id="quien" hidden></div>
+      <div class="endoso"><b>Desarrollado por Gamonal</b></div>
+      Fuente: Google Ads Transparency Center<br>
+      Actualizado <span id="upd" class="num"></span><br>
+      <button id="out" type="button">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div class="t"><h2 id="ttl">Panorama</h2><div class="sub" id="sub"></div></div>
+      <div class="seg" id="segfmt" role="group" aria-label="Formato">
+        <button data-f="todos" aria-pressed="true">Todos</button>
+        <button data-f="texto" aria-pressed="false"><i class="dot" style="background:var(--f-texto)"></i>Search</button>
+        <button data-f="imagen" aria-pressed="false"><i class="dot" style="background:var(--f-imagen)"></i>Display</button>
+        <button data-f="video" aria-pressed="false"><i class="dot" style="background:var(--f-video)"></i>Video</button>
+      </div>
+      <label class="field"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar marca…" aria-label="Buscar marca"></label>
+    </div>
+    <div class="wrap" id="view"></div>
+  </main>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+<script>
+const DATA = __DATA__;
+const IMGS = __IMGS__;
+const LOGOS = __LOGOS__;
+const FMT = {
+  texto:{k:'texto', nombre:'Search', largo:'Search · anuncios de texto', color:'var(--f-texto)', ink:'var(--f-texto-ink)'},
+  imagen:{k:'imagen', nombre:'Display', largo:'Display · anuncios de imagen', color:'var(--f-imagen)', ink:'var(--f-imagen-ink)'},
+  video:{k:'video', nombre:'Video', largo:'Video · YouTube y red de video', color:'var(--f-video)', ink:'var(--f-video-ink)'}
+};
+const ORDEN = ['texto','imagen','video'];
+const S = { fmt:'todos', q:'', marca:null };
+const $ = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> [...(r||document).querySelectorAll(s)];
+const nf = new Intl.NumberFormat('es-CL');
+const num = n => nf.format(n);
+const aprox = m => m.exacto ? '' : '~';
+const pc = v => new Intl.NumberFormat('es-CL',{maximumFractionDigits:v<10?1:0}).format(v)+'%';
+function reparto(m){ const t=m.texto+m.imagen+m.video||1; const r=ORDEN.map(k=>m[k]/t*100); const e=r.map(v=>Math.floor(v)); let resto=100-e.reduce((a,b)=>a+b,0); const ord=r.map((v,i)=>[v-Math.floor(v),i]).sort((a,b)=>b[0]-a[0]); for(let i=0;i<resto;i++) e[ord[i%3][1]]++; return {crudo:r, ent:e}; }
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const marca = id => DATA.marcas.find(m=>m.id===id);
+const logo = id => LOGOS[id] || '';
+const totalPeriodo = DATA.marcas.reduce((a,m)=>a+m.total,0);
+const urlMarca = (m,fmt) => {
+  const p = `region=CL&start-date=${DATA.meta.periodo.inicio}&end-date=${DATA.meta.periodo.fin}`;
+  const f = fmt && fmt!=='todos' ? `&format=${fmt==='texto'?'TEXT':fmt==='imagen'?'IMAGE':'VIDEO'}` : '';
+  return m.dominioVista ? `https://adstransparency.google.com/?${p}&domain=${m.dominio}`
+                        : `https://adstransparency.google.com/advertiser/${m.anunciantes[0].id}?${p}${f}`;
+};
+const urlCreativo = c => {
+  const m = marca(c.marca);
+  return `https://adstransparency.google.com/advertiser/${c.adv||m.anunciantes[0].id}/creative/${c.id}?region=CL`;
+};
+
+/* ---------------- LOGIN ----------------
+   Barrera de equipo, no un sistema de identidad: el cotejo ocurre en el navegador
+   contra hashes SHA-256 incrustados en esta misma página. Sirve para que el enlace
+   no circule por error; no protege frente a alguien decidido que lea el código
+   fuente. Por eso: nunca reutilizar aquí una contraseña personal. */
+let USUARIO = null;
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+function sesion(){ try{ return JSON.parse(sessionStorage.getItem('cads')||'null'); }catch(e){ return null; } }
+const esAdmin = () => !!(USUARIO && USUARIO.rol==='admin');
+function aplicarRol(){
+  $$('#nav a[data-rol="admin"]').forEach(a=>{ a.hidden = !esAdmin(); });
+  const q = $('#quien');
+  if(!USUARIO){ q.hidden = true; return; }
+  q.hidden = false;
+  q.innerHTML = `<span class="av">${esc(USUARIO.nombre.trim().charAt(0).toUpperCase())}</span>
+    <span class="qn"><b>${esc(USUARIO.nombre)}</b><span>${esAdmin()?'Administrador':'Equipo'}</span></span>`;
+}
+function abrir(u){
+  USUARIO = u;
+  try{ sessionStorage.setItem('cads', JSON.stringify(u)); }catch(e){}
+  $('#login').style.display='none';
+  $('#app').classList.add('on');
+  aplicarRol();
+  if(!location.hash.startsWith('#/') || location.hash==='#/login') location.hash='#/home';
+  ruta();
+}
+$('#lf').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const u = $('#us').value.trim().toLowerCase();
+  const h = await sha($('#pw').value);
+  const hit = (DATA.meta.usuarios||[]).find(x => x.u===u && x.h.indexOf(h)!==-1);
+  if(hit){ $('#lmsg').textContent=''; abrir({u:hit.u, rol:hit.rol, nombre:hit.nombre}); }
+  else { $('#lmsg').textContent='Usuario o contraseña incorrectos.'; $('#pw').select(); }
+});
+$('#out').addEventListener('click', ()=>{
+  try{ sessionStorage.removeItem('cads'); }catch(e){}
+  location.hash = '#/login';
+  location.reload();
+});
+
+/* mosaico del login: creatividades reales de Zurich */
+(function(){
+  const z = DATA.creativos.filter(c=>c.marca==='zurich' && IMGS[c.id]).slice(0,9);
+  $('#lmosaic').innerHTML = z.map(c=>`<img src="${IMGS[c.id]}" alt="Creatividad de Zurich en Google">`).join('');
+})();
+
+/* ---------------- TOOLTIP ---------------- */
+const tip = $('#tip');
+function tipOn(e,html){ tip.innerHTML=html; tip.classList.add('on'); mover(e); }
+function mover(e){ const p=12; let x=e.clientX+p, y=e.clientY+p;
+  if(x+tip.offsetWidth>innerWidth-8) x=e.clientX-tip.offsetWidth-p;
+  if(y+tip.offsetHeight>innerHeight-8) y=e.clientY-tip.offsetHeight-p;
+  tip.style.left=x+'px'; tip.style.top=y+'px'; }
+function tipOff(){ tip.classList.remove('on'); }
+document.addEventListener('mousemove', e=>{ if(tip.classList.contains('on')) mover(e); });
+
+/* ---------------- COMPONENTES ---------------- */
+function barra(m, valor, max, sufijo){
+  const pct = max? Math.max(1.5, valor/max*100) : 0;
+  return `<div class="bar-row ${m.propia?'me':''}" data-tip="${esc(m.nombre)}: ${aprox(m)}${num(valor)} anuncios${sufijo||''}">
+    <span class="lbl"><img class="lg" src="${logo(m.id)}" alt=""><span>${esc(m.nombre)}</span></span>
+    <span class="track"><span class="fill" style="width:${pct}%"></span></span>
+    <span class="val num">${aprox(m)}${num(valor)}</span></div>`;
+}
+function apilada(m){
+  const R = reparto(m);
+  const seg = ORDEN.map((k,i)=>`<i style="width:${R.crudo[i]}%;background:${FMT[k].color}" data-tip="${esc(m.nombre)} · ${FMT[k].largo}: ${aprox(m)}${num(m[k])} (${R.ent[i]}%)"></i>`).join('');
+  const leyenda = ORDEN.map((k,i)=>`${FMT[k].nombre} ${R.ent[i]}%`).join(' · ');
+  return `<div class="stack-row"><span class="lbl" style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:${m.propia?'var(--hero)':'var(--ink-2)'}">
+      <img class="lg" style="width:22px;height:22px;border-radius:5px;object-fit:contain;background:var(--surface-2);border:1px solid var(--line)" src="${logo(m.id)}" alt=""><span>${esc(m.nombre)}</span></span>
+    <span><span class="stack">${seg}</span><span class="stack-legend-inline">${leyenda}</span></span></div>`;
+}
+function leyendaFormatos(){
+  return `<div class="legend">${ORDEN.map(k=>`<span class="it"><i class="sw" style="background:${FMT[k].color}"></i>${FMT[k].largo}</span>`).join('')}</div>`;
+}
+function heat(v,max){
+  const t = max? v/max : 0;
+  const bg = `color-mix(in srgb, var(--hero) ${Math.round(8+t*72)}%, var(--surface))`;
+  const fg = t>0.55 ? '#fff' : 'var(--ink)';
+  return `<span class="heat" style="background:${bg};color:${fg}">${num(v)}</span>`;
+}
+
+/* ---------------- VISTAS ---------------- */
+function vPanorama(){
+  const ms = [...DATA.marcas].sort((a,b)=>b.total-a.total);
+  const max = ms[0].total;
+  const z = marca('zurich');
+  const pos = ms.findIndex(m=>m.id==='zurich')+1;
+  const rivales = DATA.marcas.filter(m=>!m.propia);
+  const prom = Math.round(rivales.reduce((a,m)=>a+m.total,0)/rivales.length);
+  const share = (z.total/totalPeriodo*100);
+  const zVid = z.video/z.total*100;
+  const promVid = rivales.reduce((a,m)=>a+m.video/m.total*100,0)/rivales.length;
+  const maxVid = [...DATA.marcas].sort((a,b)=>b.video-a.video)[0];
+  const fmtAct = S.fmt==='todos' ? null : S.fmt;
+  const msF = fmtAct ? [...DATA.marcas].sort((a,b)=>b[fmtAct]-a[fmtAct]) : ms;
+  const maxF = fmtAct ? msF[0][fmtAct] : max;
+
+  return `
+  <div class="kpis">
+    <div class="kpi hero"><span class="eyebrow">Zurich</span><span class="v num">${num(z.total)}</span><span class="n">creatividades activas en el período. ${pos}.º lugar de ${DATA.marcas.length} en volumen.</span></div>
+    <div class="kpi"><span class="eyebrow">Mercado observado</span><span class="v num">~${num(totalPeriodo)}</span><span class="n">anuncios de las 7 marcas entre el ${fecha(DATA.meta.periodo.inicio)} y hoy.</span></div>
+    <div class="kpi"><span class="eyebrow">Share creativo</span><span class="v num">${pc(share)}</span><span class="n">del volumen total del set competitivo corresponde a Zurich.</span></div>
+    <div class="kpi"><span class="eyebrow">Promedio competencia</span><span class="v num">~${num(prom)}</span><span class="n">anuncios por competidor. Zurich está ${z.total<prom?'por debajo':'por encima'} de esa media.</span></div>
+  </div>
+
+  <div class="card">
+    <div class="ch"><div><h2>Volumen de creatividades por marca</h2>
+      <p class="cd">Anuncios distintos que Google reconoce activos para cada anunciante en el período${fmtAct?`, filtrado a <strong>${FMT[fmtAct].largo}</strong>`:''}. Zurich aparece destacado en azul.</p></div></div>
+    <div class="cb"><div class="bars" id="b1">${msF.map(m=>barra(m, fmtAct?m[fmtAct]:m.total, maxF, fmtAct?` en ${FMT[fmtAct].nombre}`:'')).join('')}</div>
+      <p class="note" style="margin-top:14px">${DATA.meta.nota}</p></div>
+  </div>
+
+  <div class="card">
+    <div class="ch"><div><h2>Mezcla de formatos</h2>
+      <p class="cd">Cómo reparte cada marca su inventario creativo entre Search, Display y Video. Las barras están normalizadas al 100% para comparar estrategias, no tamaños.</p></div></div>
+    <div class="cb">${leyendaFormatos()}<div style="margin-top:16px">${ms.map(apilada).join('')}</div></div>
+  </div>
+
+  <div class="card">
+    <div class="ch"><div><h2>Lecturas del período</h2><p class="cd">Interpretación directa de los datos de arriba. Sin estimaciones de inversión: Transparency sólo publica volumen de creatividades.</p></div></div>
+    <div class="cb"><div class="readings">
+      <div class="reading"><i class="k"></i><p>Zurich compite con <strong>${num(z.total)} creatividades</strong> frente a un promedio de <strong>~${num(prom)}</strong> por competidor. La brecha de volumen no es de presupuesto sino de <strong>cantidad de piezas distintas</strong>: marcas como Falabella Seguros y BCI rotan muchas más variantes de anuncio.</p></div>
+      <div class="reading"><i class="k"></i><p>En <strong>video</strong> el panorama cambia: Zurich dedica el <strong>${pc(zVid)}</strong> de sus creatividades a video, frente al <strong>${pc(promVid)}</strong> promedio de la competencia. En volumen absoluto de video lidera <strong>${esc(maxVid.nombre)}</strong> con ${aprox(maxVid)}${num(maxVid.video)} piezas.</p></div>
+      <div class="reading"><i class="k"></i><p>El grueso del mercado sigue concentrado en <strong>Search</strong>: ${(()=>{const t=ORDEN.map(k=>DATA.marcas.reduce((a,m)=>a+m[k],0));const s=t.reduce((a,b)=>a+b,0);return ORDEN.map((k,i)=>`${FMT[k].nombre} ${pc(t[i]/s*100)}`).join(' · ');})()} del total observado. Quien rota más textos de búsqueda cubre más consultas, aunque la pieza sea menos visible.</p></div>
+    </div></div>
+  </div>`;
+}
+
+function vCreatividades(){
+  let cs = DATA.creativos.filter(c=>IMGS[c.id]);
+  if(S.fmt!=='todos') cs = cs.filter(c=>c.formato===S.fmt);
+  if(S.marca) cs = cs.filter(c=>c.marca===S.marca);
+  const porMarca = {}; DATA.creativos.forEach(c=>{ if(IMGS[c.id]) porMarca[c.marca]=(porMarca[c.marca]||0)+1; });
+  const chips = DATA.marcas.map(m=>`<button class="chip" data-m="${m.id}" aria-pressed="${S.marca===m.id}"><img src="${logo(m.id)}" alt="">${esc(m.nombre)} <span class="num" style="opacity:.7">${porMarca[m.id]||0}</span></button>`).join('');
+  cs = [...cs].sort((a,b)=> (Number(b.visto)||0) - (Number(a.visto)||0));
+  const cards = cs.map(c=>{
+    const m = marca(c.marca); const f = FMT[c.formato];
+    const fc = fechaCorta(c.visto);
+    return `<a class="cr" href="${urlCreativo(c)}" target="_blank" rel="noopener" data-tip="${esc(m.nombre)} · ${f.largo}<br>Última vez que se mostró: ${fechaLarga(c.visto)}<br>Abrir la ficha en Google Transparency">
+      <span class="im"><span class="tag" style="background:${f.color};color:${f.ink}">${f.nombre}</span>${fc?`<span class="fch">${fc}</span>`:''}<img loading="lazy" src="${IMGS[c.id]}" alt="Creatividad de ${esc(m.nombre)} · ${f.largo}"></span>
+      <span class="meta"><img src="${logo(m.id)}" alt="">${esc(m.nombre)}<span class="go">Ver ficha ↗</span></span></a>`;
+  }).join('');
+  return `
+  <div class="card"><div class="cb">
+    <p class="eyebrow" style="margin:0 0 10px">Filtrar por marca</p>
+    <div class="chipbar">${chips}<button class="chip" data-m="" aria-pressed="${!S.marca}">Todas</button></div>
+  </div></div>
+  <div class="card"><div class="ch"><div>
+      <h2>${cs.length} creatividad${cs.length===1?'':'es'} en pantalla</h2>
+      <p class="cd">Imágenes reales tomadas del Centro de Transparencia de Anuncios. La fecha de cada tarjeta es la <strong>última vez que Google mostró ese anuncio</strong>, leída de su ficha oficial; están ordenadas de la más reciente a la más antigua. Cada tarjeta abre la ficha en Google. ${DATA.meta.notaFechas} ${DATA.meta.notaMuestra}</p>
+    </div></div>
+    <div class="cb">${cs.length? `<div class="gal">${cards}</div>` : `<div class="empty">No hay creatividades cargadas con este filtro. Prueba con otro formato o marca.</div>`}</div>
+  </div>`;
+}
+
+function vComparativa(){
+  const ms = [...DATA.marcas].sort((a,b)=>b.total-a.total);
+  const maxCel = Math.max(...DATA.marcas.flatMap(m=>ORDEN.map(k=>m[k])));
+  const filas = ms.map(m=>{
+    const t=m.texto+m.imagen+m.video||1;
+    return `<tr class="${m.propia?'me':''}">
+      <td><span class="brandcell"><img src="${logo(m.id)}" alt="">${esc(m.nombre)}</span></td>
+      <td>${heat(m.texto,maxCel)}</td><td>${heat(m.imagen,maxCel)}</td><td>${heat(m.video,maxCel)}</td>
+      <td class="mono"><strong>${aprox(m)}${num(m.total)}</strong></td>
+      <td class="mono">${pc(m.total/totalPeriodo*100)}</td>
+      <td class="mono">${pc(m.video/t*100)}</td></tr>`;
+  }).join('');
+  const totales = ORDEN.map(k=>DATA.marcas.reduce((a,m)=>a+m[k],0));
+  return `
+  <div class="card"><div class="ch"><div><h2>Marca por formato</h2>
+    <p class="cd">Conteo de creatividades por formato. La intensidad del azul indica volumen dentro de la tabla; la cifra siempre está escrita.</p></div></div>
+    <div class="cb"><div class="tw"><table>
+      <caption class="visually-hidden" style="position:absolute;left:-9999px">Creatividades por marca y formato</caption>
+      <thead><tr><th scope="col">Marca</th><th scope="col">Search</th><th scope="col">Display</th><th scope="col">Video</th><th scope="col">Total</th><th scope="col">Share</th><th scope="col">% video</th></tr></thead>
+      <tbody>${filas}</tbody>
+      <tfoot><tr><th scope="row">Mercado observado</th>${totales.map(v=>`<td class="mono"><strong>~${num(v)}</strong></td>`).join('')}<td class="mono"><strong>~${num(totalPeriodo)}</strong></td><td class="mono">100%</td><td class="mono">${pc(totales[2]/totales.reduce((a,b)=>a+b,0)*100)}</td></tr></tfoot>
+    </table></div><p class="note" style="margin-top:14px">${DATA.meta.nota}</p></div></div>
+
+  <div class="split">
+    <div class="card"><div class="ch"><div><h2>Apuesta por video</h2><p class="cd">Piezas de video por marca. Es el formato más caro de producir y el que más señal da sobre inversión en marca.</p></div></div>
+      <div class="cb"><div class="bars">${[...DATA.marcas].sort((a,b)=>b.video-a.video).map(m=>barra(m,m.video,Math.max(...DATA.marcas.map(x=>x.video)),' de video')).join('')}</div></div></div>
+    <div class="card"><div class="ch"><div><h2>Volumen en Search</h2><p class="cd">Anuncios de texto distintos. Refleja amplitud de cobertura de búsquedas y velocidad de rotación de copys.</p></div></div>
+      <div class="cb"><div class="bars">${[...DATA.marcas].sort((a,b)=>b.texto-a.texto).map(m=>barra(m,m.texto,Math.max(...DATA.marcas.map(x=>x.texto)),' en Search')).join('')}</div></div></div>
+  </div>`;
+}
+
+function vConfiguracion(){
+  const src = DATA.marcas.map(m=>`<a href="${urlMarca(m,S.fmt)}" target="_blank" rel="noopener"><img src="${logo(m.id)}" alt="">${esc(m.nombre)} — ${esc(m.anunciantes.map(a=>a.nombre).join(' + '))}<span class="go">Abrir en Transparency ↗</span></a>`).join('');
+  return `
+  <div class="split">
+    <div class="card"><div class="ch"><div><h2>Cómo se arma este panel</h2></div></div><div class="cb">
+      <div class="readings">
+        <div class="reading"><i class="k"></i><p><strong>Fuente única:</strong> Centro de Transparencia de Anuncios de Google, región Chile, ventana desde el ${fecha(DATA.meta.periodo.inicio)} sin fecha de término. Cada actualización mueve el extremo derecho al día en curso.</p></div>
+        <div class="reading"><i class="k"></i><p><strong>Conteos:</strong> Google entrega la cifra exacta hasta 100 anuncios y redondeada por encima. Las cifras con <strong>~</strong> son aproximadas por origen, no por cálculo nuestro.</p></div>
+        <div class="reading"><i class="k"></i><p><strong>Qué mide:</strong> creatividades distintas activas, no inversión ni impresiones. Transparency no publica gasto. Más piezas no significa más presupuesto: significa más variantes en circulación.</p></div>
+        <div class="reading"><i class="k"></i><p><strong>Zurich:</strong> los anuncios que llevan a zurich.cl se compran desde la cuenta de la agencia <strong>PHD Chile S.A.</strong> Ese es el anunciante que aparece en Transparency.</p></div>
+        <div class="reading"><i class="k"></i><p><strong>Fechas:</strong> Transparency sólo publica la fecha en la ficha individual de cada anuncio, no en la grilla. El panel las lee una por una; ${DATA.meta.notaFechas}</p></div>
+        <div class="reading"><i class="k"></i><p><strong>Actualización:</strong> ${DATA.meta.actualizacion}</p></div>
+      </div></div></div>
+    <div class="card"><div class="ch"><div><h2>Fuentes por marca</h2><p class="cd">Cada enlace abre la ficha oficial del anunciante en Google, con el mismo período de este panel.</p></div></div>
+      <div class="cb"><div class="srcs">${src}</div></div></div>
+  </div>
+  <div class="card"><div class="ch"><div><h2>Acceso y equipo</h2></div></div><div class="cb">
+    <p class="note">El panel tiene <strong>dos perfiles</strong>: <strong>administrador</strong>, que ve además esta sección de Configuración, y <strong>equipo</strong>, que ve Panorama, Creatividades y Comparativa. Los usuarios se definen al generar el panel; para agregar, quitar o cambiar una contraseña hay que regenerarlo.</p>
+    <p class="note" style="margin-top:10px"><strong>Qué es y qué no es este acceso.</strong> El cotejo ocurre en el navegador contra hashes SHA-256 incrustados en esta misma página, que está publicada en la web. Es una barrera para que el enlace no circule por error, <strong>no un sistema de identidad</strong>: quien lea el código fuente ve los hashes y puede atacarlos por fuerza bruta. Por eso las contraseñas de este panel deben ser <strong>exclusivas de él</strong> — nunca una contraseña personal reutilizada de otro servicio.</p>
+    <p class="note" style="margin-top:10px">Formatos: <strong>Search</strong> son los anuncios de texto de la Búsqueda de Google; <strong>Display</strong> son las piezas de imagen de la red de display; <strong>Video</strong> son los anuncios de YouTube y red de video. Es la misma clasificación que usa el filtro «Todos los formatos» de Transparency.</p>
+  </div></div>`;
+}
+
+/* ---------------- ROUTER ---------------- */
+const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function fecha(iso){ const [y,m,d]=iso.split('-').map(Number); return `${d} de ${MESES[m-1]} de ${y}`; }
+function fechaCorta(v){ if(!v||v==='0'||String(v).length!==8) return null; const s=String(v); return `${+s.slice(6,8)} ${MESES[+s.slice(4,6)-1]}`; }
+function fechaLarga(v){ if(!v||v==='0'||String(v).length!==8) return 'sin fecha publicada'; const s=String(v); return `${+s.slice(6,8)} de ${MESES[+s.slice(4,6)-1]} de ${s.slice(0,4)}`; }
+const VISTAS = {home:{t:'Panorama',f:vPanorama}, creatividades:{t:'Creatividades',f:vCreatividades}, comparativa:{t:'Comparativa',f:vComparativa}, configuracion:{t:'Configuración',f:vConfiguracion}};
+function ruta(){
+  let r = (location.hash.replace('#/','')||'home').split('?')[0];
+  if(r==='panorama') r='home';                          // ruta antigua
+  if(r==='configuracion' && !esAdmin()) r='home';       // sección sólo de administrador
+  const v = VISTAS[r]||VISTAS.home;
+  $('#ttl').textContent = v.t;
+  $('#sub').textContent = `Chile · ${fecha(DATA.meta.periodo.inicio)} → ${fecha(DATA.meta.periodo.fin)} · ${DATA.marcas.length} marcas`;
+  $$('#nav a').forEach(a=>a.setAttribute('aria-current', a.dataset.r===r ? 'page':'false'));
+  $('#view').innerHTML = v.f();
+  window.scrollTo({top:0,behavior:'instant'});
+  enlazar();
+}
+function enlazar(){
+  $$('[data-tip]').forEach(el=>{
+    el.addEventListener('mouseenter', e=>tipOn(e, el.dataset.tip));
+    el.addEventListener('mouseleave', tipOff);
+  });
+  $$('.chip').forEach(b=> b.addEventListener('click', ()=>{ S.marca = b.dataset.m || null; ruta(); }));
+  requestAnimationFrame(()=>$$('.fill').forEach(f=>f.style.width=f.style.width));
+}
+addEventListener('hashchange', ruta);
+$('#segfmt').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  S.fmt = b.dataset.f;
+  $$('#segfmt button').forEach(x=>x.setAttribute('aria-pressed', String(x===b)));
+  ruta();
+});
+$('#q').addEventListener('input', e=>{
+  const q = e.target.value.trim().toLowerCase();
+  S.q = q;
+  const hit = q ? DATA.marcas.find(m=>m.nombre.toLowerCase().includes(q)) : null;
+  S.marca = hit ? hit.id : null;
+  if(location.hash!=='#/creatividades' && hit) location.hash='#/creatividades'; else ruta();
+});
+$('#upd').textContent = DATA.meta.generado;
+const _ses = sesion();
+if(_ses && _ses.u && location.hash !== '#/login') abrir(_ses);   // /login siempre muestra el acceso
+</script>
