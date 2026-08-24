@@ -1,6 +1,0 @@
-[
-  {"u": "andres",    "nombre": "Andrés",           "rol": "admin",
-   "h": ["PON_AQUI_EL_SHA256  ->  python3 build_competitor_ads.py --hash"]},
-  {"u": "ecommerce", "nombre": "Equipo eCommerce", "rol": "user",
-   "h": ["PON_AQUI_EL_SHA256  ->  python3 build_competitor_ads.py --hash"]}
-]
